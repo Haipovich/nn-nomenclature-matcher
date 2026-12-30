@@ -49,7 +49,6 @@ def test_evaluate_rankings_exact_values() -> None:
             extract_attributes("Труба обсадная ОТТМ-114х7,4-Е"),
         ),
     ]
-    # q0: верный ответ на 1 месте; q1: верный ответ на 2 месте (RR = 0.5).
     ranked = [[0, 1, 2], [1, 2, 0]]
     res = evaluate_rankings(ranked, queries, catalog)
     ov = res["overall"]

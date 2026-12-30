@@ -208,7 +208,6 @@ class ContrastiveBiEncoder:
         _set_seed(int(self.params["random_seed"]))
         start = time.perf_counter()
 
-        # Разворачиваем множественные допустимые замены в отдельные обучающие пары.
         pair_q_idx: list[int] = []
         pair_c_idx: list[int] = []
         for i, q in enumerate(train_queries):
@@ -253,7 +252,6 @@ class ContrastiveBiEncoder:
 
                 optimizer.zero_grad(set_to_none=True)
                 q_proj = self.model(bq)
-                # Полнокаталожный InfoNCE: все позиции каталога выступают кандидатами/негативами.
                 c_proj = self.model(cat_t)
                 logits = (q_proj @ c_proj.T) / temperature
                 loss = F.cross_entropy(logits, targets)

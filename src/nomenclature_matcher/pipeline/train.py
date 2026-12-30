@@ -150,7 +150,6 @@ def run_training(config: ProjectConfig | None = None) -> dict[str, Any]:
     va_texts = [q.norm_query for q in val_q]
     te_texts = [q.norm_query for q in test_q]
 
-    # 1. TF-IDF baseline (word + char_wb n-grams).
     print("[2/5] Обучение TF-IDF (word + char_wb)...", flush=True)
     tfidf = TfidfRetriever()
     tfidf.fit(cat_texts, extra_train_texts=tr_texts)
@@ -159,7 +158,6 @@ def run_training(config: ProjectConfig | None = None) -> dict[str, Any]:
     va_tfidf = tfidf.score_queries(va_texts)
     te_tfidf = tfidf.score_queries(te_texts)
 
-    # 2. Предобученный RuBERT-tiny2 (zero-shot).
     print(f"[3/5] Кодирование текстов через {cfg.biencoder.backbone_name}...", flush=True)
     backbone = RuBertBackbone(
         model_name=cfg.biencoder.backbone_name,
@@ -174,7 +172,6 @@ def run_training(config: ProjectConfig | None = None) -> dict[str, Any]:
     zs_va = np.asarray(va_embs @ cat_embs.T, dtype=np.float32)
     zs_te = np.asarray(te_embs @ cat_embs.T, dtype=np.float32)
 
-    # 3. Contrastive Bi-Encoder с перебором гиперпараметров на валидации.
     print("[4/5] Обучение Contrastive Bi-Encoder (InfoNCE) и перебор сетки...", flush=True)
     grid: list[dict[str, Any]] = [
         {"hidden_dim": 256, "lr": 1e-3, "temperature": 0.07},
@@ -232,7 +229,6 @@ def run_training(config: ProjectConfig | None = None) -> dict[str, Any]:
     bi_va = best_bi.score_queries(va_embs, cat_embs)
     bi_te = best_bi.score_queries(te_embs, cat_embs)
 
-    # 4. Гибридное переранжирование (Bi-Encoder + TF-IDF + инженерные атрибуты).
     print("[5/5] Подбор весов гибридного переранжирования на валидации...", flush=True)
     tr_attr = build_attribute_matrix(train_q, catalog)
     va_attr = build_attribute_matrix(val_q, catalog)

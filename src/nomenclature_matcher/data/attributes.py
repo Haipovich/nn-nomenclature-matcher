@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-# Шаблоны извлечения ключевых параметров трубной продукции.
 SIZE_XS_RE = re.compile(r"(?<!\d)(\d{2,4}(?:[.,]\d{1,2})?)\s*х\s*(\d{1,2}(?:[.,]\d{1,2})?)(?!\d)")
 SIZE_DASH_RE = re.compile(
     r"(?:группа|тип)\s*\d\s*-\s*(\d{2,4}(?:[.,]\d{1,2})?)\s*-\s*(\d{1,2}(?:[.,]\d{1,2})?)",
@@ -31,7 +30,6 @@ EXT_COAT_RE = re.compile(r"наружн|51164|нпэп|60н3|60нпн|полиэ
 INT_COAT_RE = re.compile(r"внутренн|стандарт[\s\-]*80", re.IGNORECASE)
 IMPACT_RE = re.compile(r"\bkcv\b|\bkcu\b|ударн\w*\s+вязкост", re.IGNORECASE)
 
-# Очистка артефактов ввода.
 CODE_GAP_RE = re.compile(r"(ТТТ-\d{2}\.\d{2})\s+(\.\d{2}-\d{2})", re.IGNORECASE)
 GLUED_YEAR_TRUBA_RE = re.compile(r"(\d{4})(Труба\b)")
 DIM_SEP_RE = re.compile(r"(\d)\s*[xXхХ*×]\s*(\d)")
@@ -42,18 +40,14 @@ def normalize_text(text: str) -> str:
     s = str(text).strip()
     s = s.replace("\r", " ").replace("\n", " ")
     s = s.lstrip("'\"` ").strip()
-    # Исправление типичных разрывов и опечаток из Excel.
     s = CODE_GAP_RE.sub(r"\1\2", s)
     s = re.sub(r"гра\s+д\.С", "град.С", s, flags=re.IGNORECASE)
     s = re.sub(r"ТТТ\s*[^\w\d\s]\s*01\.02", "ТТТ-01.02", s, flags=re.IGNORECASE)
     s = GLUED_YEAR_TRUBA_RE.sub(r"\1 или \2", s)
-    # Унификация сокращений.
     s = re.sub(r"\bб/ш\b", "бесшовная", s, flags=re.IGNORECASE)
     s = re.sub(r"\bэ/с\b", "электросварная", s, flags=re.IGNORECASE)
     s = re.sub(r"\bэ/св\b", "электросварная", s, flags=re.IGNORECASE)
-    # Унификация разделителя типоразмера DхS.
     s = DIM_SEP_RE.sub(r"\1х\2", s)
-    # Удаление хвостовых пустых запятых и лишних пробелов.
     s = re.sub(r"(\s*,\s*){2,}", ", ", s)
     s = re.sub(r"[\s,;]+$", "", s)
     s = re.sub(r"\s+", " ", s)
@@ -123,7 +117,6 @@ def extract_attributes(text: str) -> PipeAttributes:
         if m_c:
             strength_class = m_c.group(1).upper().replace("С", "").replace("C", "")
 
-    # Удаляем скобки вида «(исключая марку стали 09Г2С...)», чтобы не извлечь запрещённую сталь.
     steel_clean = EXCLUDED_STEEL_RE.sub(" ", norm)
     m_steel = STEEL_GRADE_RE.search(steel_clean)
     steel_grade = m_steel.group(1).upper() if m_steel else ""
@@ -160,7 +153,6 @@ def _is_domain_allowed_kind_swap(q: PipeAttributes, c: PipeAttributes) -> bool:
         return False
     if q.diameter_mm is not None and q.diameter_mm <= 530.0:
         return True
-    # В 2022–2023 встречаются и обратные замены на 530–630 мм для труб НГП.
     return q.pipe_kind == "бесшовная" and q.diameter_mm is not None and q.diameter_mm >= 530.0
 
 
@@ -168,7 +160,6 @@ def attribute_compatibility_score(q: PipeAttributes, c: PipeAttributes) -> float
     """Вычисляет инженерную совместимость пары запрос-каталог в диапазоне [-1.0, 1.0]."""
     score = 0.0
 
-    # 1. Диаметр и толщина стенки (главный инженерный признак).
     if q.diameter_mm is not None and c.diameter_mm is not None:
         if abs(q.diameter_mm - c.diameter_mm) < 0.25:
             score += 0.35
@@ -184,7 +175,6 @@ def attribute_compatibility_score(q: PipeAttributes, c: PipeAttributes) -> float
         else:
             score -= 0.35
 
-    # 2. Тип трубы с учётом бизнес-правила замены э/с ↔ бесшовная.
     if q.pipe_kind and c.pipe_kind:
         if q.pipe_kind == c.pipe_kind:
             score += 0.12
@@ -195,7 +185,6 @@ def attribute_compatibility_score(q: PipeAttributes, c: PipeAttributes) -> float
         else:
             score -= 0.08
 
-    # 3. Группа, класс прочности, резьба.
     if q.group_no and c.group_no:
         score += 0.10 if q.group_no == c.group_no else -0.14
     if q.strength_class and c.strength_class:
@@ -203,7 +192,6 @@ def attribute_compatibility_score(q: PipeAttributes, c: PipeAttributes) -> float
     if q.thread_type and c.thread_type:
         score += 0.08 if q.thread_type == c.thread_type else -0.15
 
-    # 4. Покрытия и требования по ударной вязкости.
     score += 0.05 if q.ext_coating == c.ext_coating else -0.09
     score += 0.05 if q.int_coating == c.int_coating else -0.10
     score += 0.03 if q.has_impact_req == c.has_impact_req else -0.06

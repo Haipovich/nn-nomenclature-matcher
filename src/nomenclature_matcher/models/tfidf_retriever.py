@@ -60,7 +60,6 @@ class TfidfRetriever:
             linear_kernel(q_mat, self._catalog_matrix),
             dtype=np.float32,
         )
-        # Нормализуем к [0, 1] на случай суммы двух FeatureUnion векторов (макс ~2.0).
         sims_out: FloatArray = np.asarray(np.clip(sims / 2.0, 0.0, 1.0), dtype=np.float32)
         return sims_out
 
