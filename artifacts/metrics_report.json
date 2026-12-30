@@ -1,0 +1,683 @@
+{
+  "project": "Поиск номенклатур и сравнение позиций запроса клиентов с номенклатурами поставщика",
+  "author": "Хисматов Егор, группа ИПО-3",
+  "version": "v1.0",
+  "dataset": {
+    "total_rows": 1794,
+    "catalog_size": 572,
+    "unique_queries": 521,
+    "train_queries": 365,
+    "val_queries": 52,
+    "test_queries": 104
+  },
+  "thresholds": {
+    "recall_at_5": 0.85,
+    "mrr_at_5": 0.7,
+    "top1_accuracy": 0.6,
+    "top1_size_match": 0.9
+  },
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "cpu_count": 16,
+    "cuda_available": false,
+    "gpu_name": null
+  },
+  "versions": [
+    {
+      "component": "Python",
+      "library": "runtime",
+      "version": "3.13.14"
+    },
+    {
+      "component": "Численные массивы",
+      "library": "numpy",
+      "version": "2.6.0"
+    },
+    {
+      "component": "Таблицы",
+      "library": "pandas",
+      "version": "3.1.2"
+    },
+    {
+      "component": "Чтение Excel",
+      "library": "openpyxl",
+      "version": "3.1.5"
+    },
+    {
+      "component": "Parquet",
+      "library": "pyarrow",
+      "version": "26.0.1"
+    },
+    {
+      "component": "TF-IDF / сходство",
+      "library": "scikit-learn",
+      "version": "1.10.0"
+    },
+    {
+      "component": "Трансформеры",
+      "library": "transformers",
+      "version": "5.27.1"
+    },
+    {
+      "component": "Нейросеть (PyTorch)",
+      "library": "torch",
+      "version": "2.16.0"
+    },
+    {
+      "component": "Конфигурация",
+      "library": "pydantic",
+      "version": "2.14.4"
+    },
+    {
+      "component": "Сериализация",
+      "library": "joblib",
+      "version": "1.6.0"
+    },
+    {
+      "component": "Веб-интерфейс",
+      "library": "streamlit",
+      "version": "1.69.0"
+    },
+    {
+      "component": "Графики",
+      "library": "plotly",
+      "version": "7.3.0"
+    }
+  ],
+  "backbone_name": "cointegrated/rubert-tiny2",
+  "biencoder_training": {
+    "best_params": {
+      "input_dim": 312,
+      "hidden_dim": 384,
+      "proj_dim": 256,
+      "dropout": 0.15,
+      "temperature": 0.07,
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "epochs": 45,
+      "patience": 8,
+      "batch_size": 64,
+      "random_seed": 42
+    },
+    "device": "cpu",
+    "epochs_ran": 20,
+    "best_epoch": 12,
+    "best_val_mrr5": 0.9199,
+    "loss_fn": "Full-Catalog InfoNCE (CrossEntropyLoss)",
+    "optimizer": "AdamW",
+    "train_seconds": 2.81,
+    "tuning_history": [
+      {
+        "params": {
+          "hidden_dim": 256,
+          "lr": 0.001,
+          "temperature": 0.07
+        },
+        "val_mrr5": 0.9038,
+        "val_recall5": 0.9231,
+        "val_top1": 0.8846,
+        "epochs_ran": 24,
+        "best_epoch": 16,
+        "train_seconds": 3.13,
+        "device": "cpu"
+      },
+      {
+        "params": {
+          "hidden_dim": 384,
+          "lr": 0.001,
+          "temperature": 0.07
+        },
+        "val_mrr5": 0.9199,
+        "val_recall5": 0.9423,
+        "val_top1": 0.9038,
+        "epochs_ran": 20,
+        "best_epoch": 12,
+        "train_seconds": 2.81,
+        "device": "cpu"
+      },
+      {
+        "params": {
+          "hidden_dim": 384,
+          "lr": 0.0005,
+          "temperature": 0.05
+        },
+        "val_mrr5": 0.9087,
+        "val_recall5": 0.9423,
+        "val_top1": 0.8846,
+        "epochs_ran": 23,
+        "best_epoch": 15,
+        "train_seconds": 3.18,
+        "device": "cpu"
+      },
+      {
+        "params": {
+          "hidden_dim": 256,
+          "lr": 0.0005,
+          "temperature": 0.05
+        },
+        "val_mrr5": 0.8949,
+        "val_recall5": 0.9423,
+        "val_top1": 0.8654,
+        "epochs_ran": 39,
+        "best_epoch": 31,
+        "train_seconds": 5.82,
+        "device": "cpu"
+      }
+    ]
+  },
+  "hybrid_weights": {
+    "w_neural": 0.4,
+    "w_tfidf": 0.2,
+    "w_attr": 0.4
+  },
+  "hybrid_val_objective": 0.9167,
+  "models": {
+    "TF-IDF (word + char_wb)": {
+      "train": {
+        "overall": {
+          "n_queries": 365,
+          "top1_accuracy": 0.3808,
+          "recall_at_5": 0.7507,
+          "mrr_at_5": 0.5196,
+          "top1_size_match": 0.663,
+          "passes_recall_at_5": false,
+          "passes_mrr_at_5": false,
+          "passes_top1": false,
+          "passes_size_match": false
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 282,
+            "top1_accuracy": 0.3156,
+            "recall_at_5": 0.7092,
+            "mrr_at_5": 0.466,
+            "top1_size_match": 0.5709,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 83,
+            "top1_accuracy": 0.6024,
+            "recall_at_5": 0.8916,
+            "mrr_at_5": 0.702,
+            "top1_size_match": 0.9759,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          }
+        }
+      },
+      "val": {
+        "overall": {
+          "n_queries": 52,
+          "top1_accuracy": 0.5192,
+          "recall_at_5": 0.8269,
+          "mrr_at_5": 0.6474,
+          "top1_size_match": 0.7308,
+          "passes_recall_at_5": false,
+          "passes_mrr_at_5": false,
+          "passes_top1": false,
+          "passes_size_match": false
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 40,
+            "top1_accuracy": 0.4,
+            "recall_at_5": 0.775,
+            "mrr_at_5": 0.5542,
+            "top1_size_match": 0.65,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 12,
+            "top1_accuracy": 0.9167,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 0.9583,
+            "top1_size_match": 1.0,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          }
+        }
+      },
+      "test": {
+        "overall": {
+          "n_queries": 104,
+          "top1_accuracy": 0.4231,
+          "recall_at_5": 0.7885,
+          "mrr_at_5": 0.5508,
+          "top1_size_match": 0.7404,
+          "passes_recall_at_5": false,
+          "passes_mrr_at_5": false,
+          "passes_top1": false,
+          "passes_size_match": false
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 80,
+            "top1_accuracy": 0.4125,
+            "recall_at_5": 0.775,
+            "mrr_at_5": 0.5406,
+            "top1_size_match": 0.6625,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 24,
+            "top1_accuracy": 0.4583,
+            "recall_at_5": 0.8333,
+            "mrr_at_5": 0.5847,
+            "top1_size_match": 1.0,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": true
+          }
+        }
+      }
+    },
+    "RuBERT-tiny2 (zero-shot)": {
+      "train": {
+        "overall": {
+          "n_queries": 365,
+          "top1_accuracy": 0.1507,
+          "recall_at_5": 0.2959,
+          "mrr_at_5": 0.2053,
+          "top1_size_match": 0.2959,
+          "passes_recall_at_5": false,
+          "passes_mrr_at_5": false,
+          "passes_top1": false,
+          "passes_size_match": false
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 282,
+            "top1_accuracy": 0.078,
+            "recall_at_5": 0.2057,
+            "mrr_at_5": 0.1265,
+            "top1_size_match": 0.1809,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 83,
+            "top1_accuracy": 0.3976,
+            "recall_at_5": 0.6024,
+            "mrr_at_5": 0.4733,
+            "top1_size_match": 0.6867,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": false
+          }
+        }
+      },
+      "val": {
+        "overall": {
+          "n_queries": 52,
+          "top1_accuracy": 0.25,
+          "recall_at_5": 0.3077,
+          "mrr_at_5": 0.2641,
+          "top1_size_match": 0.3077,
+          "passes_recall_at_5": false,
+          "passes_mrr_at_5": false,
+          "passes_top1": false,
+          "passes_size_match": false
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 40,
+            "top1_accuracy": 0.125,
+            "recall_at_5": 0.2,
+            "mrr_at_5": 0.1433,
+            "top1_size_match": 0.175,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 12,
+            "top1_accuracy": 0.6667,
+            "recall_at_5": 0.6667,
+            "mrr_at_5": 0.6667,
+            "top1_size_match": 0.75,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": true,
+            "passes_size_match": false
+          }
+        }
+      },
+      "test": {
+        "overall": {
+          "n_queries": 104,
+          "top1_accuracy": 0.1731,
+          "recall_at_5": 0.3365,
+          "mrr_at_5": 0.2282,
+          "top1_size_match": 0.3173,
+          "passes_recall_at_5": false,
+          "passes_mrr_at_5": false,
+          "passes_top1": false,
+          "passes_size_match": false
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 80,
+            "top1_accuracy": 0.1125,
+            "recall_at_5": 0.25,
+            "mrr_at_5": 0.1519,
+            "top1_size_match": 0.175,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 24,
+            "top1_accuracy": 0.375,
+            "recall_at_5": 0.625,
+            "mrr_at_5": 0.4826,
+            "top1_size_match": 0.7917,
+            "passes_recall_at_5": false,
+            "passes_mrr_at_5": false,
+            "passes_top1": false,
+            "passes_size_match": false
+          }
+        }
+      }
+    },
+    "Contrastive Bi-Encoder (InfoNCE)": {
+      "train": {
+        "overall": {
+          "n_queries": 365,
+          "top1_accuracy": 0.8466,
+          "recall_at_5": 0.9863,
+          "mrr_at_5": 0.9083,
+          "top1_size_match": 0.9096,
+          "passes_recall_at_5": true,
+          "passes_mrr_at_5": true,
+          "passes_top1": true,
+          "passes_size_match": true
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 282,
+            "top1_accuracy": 0.8582,
+            "recall_at_5": 0.9823,
+            "mrr_at_5": 0.9118,
+            "top1_size_match": 0.8865,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 83,
+            "top1_accuracy": 0.8072,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 0.8966,
+            "top1_size_match": 0.988,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          }
+        }
+      },
+      "val": {
+        "overall": {
+          "n_queries": 52,
+          "top1_accuracy": 0.9038,
+          "recall_at_5": 0.9423,
+          "mrr_at_5": 0.9199,
+          "top1_size_match": 0.9038,
+          "passes_recall_at_5": true,
+          "passes_mrr_at_5": true,
+          "passes_top1": true,
+          "passes_size_match": true
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 40,
+            "top1_accuracy": 0.875,
+            "recall_at_5": 0.925,
+            "mrr_at_5": 0.8958,
+            "top1_size_match": 0.875,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 12,
+            "top1_accuracy": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "top1_size_match": 1.0,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          }
+        }
+      },
+      "test": {
+        "overall": {
+          "n_queries": 104,
+          "top1_accuracy": 0.7212,
+          "recall_at_5": 0.9423,
+          "mrr_at_5": 0.8205,
+          "top1_size_match": 0.8846,
+          "passes_recall_at_5": true,
+          "passes_mrr_at_5": true,
+          "passes_top1": true,
+          "passes_size_match": false
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 80,
+            "top1_accuracy": 0.775,
+            "recall_at_5": 0.95,
+            "mrr_at_5": 0.8531,
+            "top1_size_match": 0.85,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": false
+          },
+          "ОБС, НКТ": {
+            "n_queries": 24,
+            "top1_accuracy": 0.5417,
+            "recall_at_5": 0.9167,
+            "mrr_at_5": 0.7118,
+            "top1_size_match": 1.0,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": false,
+            "passes_size_match": true
+          }
+        }
+      }
+    },
+    "Hybrid Bi-Encoder + Attribute Reranker": {
+      "train": {
+        "overall": {
+          "n_queries": 365,
+          "top1_accuracy": 0.811,
+          "recall_at_5": 0.9918,
+          "mrr_at_5": 0.8905,
+          "top1_size_match": 0.9699,
+          "passes_recall_at_5": true,
+          "passes_mrr_at_5": true,
+          "passes_top1": true,
+          "passes_size_match": true
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 282,
+            "top1_accuracy": 0.8227,
+            "recall_at_5": 0.9929,
+            "mrr_at_5": 0.8956,
+            "top1_size_match": 0.961,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          },
+          "ОБС, НКТ": {
+            "n_queries": 83,
+            "top1_accuracy": 0.7711,
+            "recall_at_5": 0.988,
+            "mrr_at_5": 0.8735,
+            "top1_size_match": 1.0,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          }
+        }
+      },
+      "val": {
+        "overall": {
+          "n_queries": 52,
+          "top1_accuracy": 0.8654,
+          "recall_at_5": 0.9423,
+          "mrr_at_5": 0.891,
+          "top1_size_match": 0.9615,
+          "passes_recall_at_5": true,
+          "passes_mrr_at_5": true,
+          "passes_top1": true,
+          "passes_size_match": true
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 40,
+            "top1_accuracy": 0.825,
+            "recall_at_5": 0.925,
+            "mrr_at_5": 0.8583,
+            "top1_size_match": 0.95,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          },
+          "ОБС, НКТ": {
+            "n_queries": 12,
+            "top1_accuracy": 1.0,
+            "recall_at_5": 1.0,
+            "mrr_at_5": 1.0,
+            "top1_size_match": 1.0,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          }
+        }
+      },
+      "test": {
+        "overall": {
+          "n_queries": 104,
+          "top1_accuracy": 0.75,
+          "recall_at_5": 0.9712,
+          "mrr_at_5": 0.8449,
+          "top1_size_match": 0.9904,
+          "passes_recall_at_5": true,
+          "passes_mrr_at_5": true,
+          "passes_top1": true,
+          "passes_size_match": true
+        },
+        "by_category": {
+          "НГП": {
+            "n_queries": 80,
+            "top1_accuracy": 0.8125,
+            "recall_at_5": 0.975,
+            "mrr_at_5": 0.8865,
+            "top1_size_match": 0.9875,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": true,
+            "passes_size_match": true
+          },
+          "ОБС, НКТ": {
+            "n_queries": 24,
+            "top1_accuracy": 0.5417,
+            "recall_at_5": 0.9583,
+            "mrr_at_5": 0.7063,
+            "top1_size_match": 1.0,
+            "passes_recall_at_5": true,
+            "passes_mrr_at_5": true,
+            "passes_top1": false,
+            "passes_size_match": true
+          }
+        }
+      }
+    }
+  },
+  "examples_test_hybrid": {
+    "hits": [
+      {
+        "category": "НГП",
+        "query": "Труба бесшовная 159х8 ГОСТ 8732-78 В-09Г2С ГОСТ 8731-74",
+        "predicted_top1": "Труба бесшовная 159х8 09Г2С-В ГОСТ 8732-78, ГОСТ 8731-74",
+        "predicted_score": 0.8731,
+        "gt_example": "Труба бесшовная 159х8 09Г2С-В ГОСТ 8732-78, ГОСТ 8731-74",
+        "in_top5": true
+      },
+      {
+        "category": "НГП",
+        "query": "Труба бесшовная группа 2 219х8 К52 ТТТ-01.02.04-01",
+        "predicted_top1": "Труба бесшовная И2-219х8-К52 ТУ 14-3Р-167-2019 или Труба бесшовная 219х8 К52-2 ТУ 24.20.13.110-128-00186654-2019",
+        "predicted_score": 0.8401,
+        "gt_example": "Труба бесшовная И2-219х8-К52 ТУ 14-3Р-167-2019 или Труба бесшовная 219х8-К52-2 ТУ 24.20.13.110-128-00186654-2019",
+        "in_top5": true
+      },
+      {
+        "category": "НГП",
+        "query": "Труба бесшовная группа 2 273х8 К48 ТТТ-01.02.04-01",
+        "predicted_top1": "Труба бесшовная И2-273х8-К48-ТУ 14-3Р-167-2019 или Труба бесшовная 273х8-К48-2-ТУ 24.20.13.110-128-00186654-2019",
+        "predicted_score": 0.854,
+        "gt_example": "Труба бесшовная И2-273х8-К48-ТУ 14-3Р-167-2019 или Труба бесшовная 273х8-К48-2-ТУ 24.20.13.110-128-00186654-2019",
+        "in_top5": true
+      }
+    ],
+    "errors": [
+      {
+        "category": "НГП",
+        "query": "Труба электросварная группа 4 530х8 К52 с внутренним покрытием и наружным покрытием усиленного типа конструкция №4 ТТТ-01.02.04-01",
+        "predicted_top1": "Труба электросварная И4-530х8-К52 ТУ 24.20.21-016-53570464-2020 или Труба электросварная 530х8-К52-4 ТУ 24.20.21.000-132-00186654-2019, с наружным покрытием по ГОСТ Р 51164-98 конструкция № 1",
+        "predicted_score": 0.7023,
+        "gt_example": "Трубы электросварные 530х8-К52-4 ТУ 24.20.21.000-132-00186654-2019 с наружным трехслойным полимерным покрытием Конструкция №1 ГОСТ Р 5116 4-98 и внутренним антикоррозионным покрытием типа ВАПк-90 по ТУ 24.20.13-072-00186654-2020",
+        "in_top5": true
+      },
+      {
+        "category": "НГП",
+        "query": "Труба электросварная группа 4 325х10 К52 ТТТ-01.02.04-01",
+        "predicted_top1": "Труба бесшовная И4-325х10-К52-ТУ 14-3Р-167-2019 или Труба бесшовная 325х10-К52-4-ТУ 24.20.13.110-128-00186654-2019",
+        "predicted_score": 0.7992,
+        "gt_example": "Труба бесшовная И4-325х10-К52 ТУ 14-3Р-167-2019 или Труба бесшовная 325х10-К52-4 ТУ 24.20.13.110-128-00186654-2019",
+        "in_top5": true
+      },
+      {
+        "category": "НГП",
+        "query": "Труба электросварная группа 4 273х8 К52 с наружным покрытием усиленного типа конструкция №1 ТТТ-01.02.04-01",
+        "predicted_top1": "Труба бесшовная И4-273х8-К52-ТУ 14-3Р-167-2019 или Труба бесшовная 273х8-К52-4-ТУ 24.20.13.110-128-00186654-2019 с наружным трехслойным полимерным покрытием конструкция №1 ГОСТ Р 51164-98",
+        "predicted_score": 0.8002,
+        "gt_example": "Труба бесшовная И4-273х8-К52 ТУ 14-3Р-167-2019 или Труба бесшовная 273х8-К52-4 ТУ 24.20.13.110-128-00186654-2019, с наружным покрытием по ГОСТ Р 51164-98 конструкция № 1",
+        "in_top5": true
+      }
+    ]
+  }
+}
