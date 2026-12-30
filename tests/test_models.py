@@ -1,5 +1,3 @@
-"""Тесты TF-IDF, Contrastive Bi-Encoder и гибридного переранжировщика."""
-
 from __future__ import annotations
 
 from pathlib import Path

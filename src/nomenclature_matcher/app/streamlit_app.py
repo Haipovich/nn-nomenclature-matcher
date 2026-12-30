@@ -1,5 +1,3 @@
-"""Веб-интерфейс MVP на Streamlit для поиска и сравнения номенклатур труб."""
-
 from __future__ import annotations
 
 from typing import Any

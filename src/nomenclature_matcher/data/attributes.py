@@ -1,5 +1,3 @@
-"""Нормализация наименований МТР, парсинг инженерных атрибутов и бизнес-правил замены."""
-
 from __future__ import annotations
 
 import re
@@ -36,7 +34,6 @@ DIM_SEP_RE = re.compile(r"(\d)\s*[xXхХ*×]\s*(\d)")
 
 
 def normalize_text(text: str) -> str:
-    """Канонизирует строку наименования МТР или предложения замены."""
     s = str(text).strip()
     s = s.replace("\r", " ").replace("\n", " ")
     s = s.lstrip("'\"` ").strip()
@@ -75,8 +72,6 @@ def _extract_pipe_kind(lower: str) -> str:
 
 @dataclass(frozen=True)
 class PipeAttributes:
-    """Структурированные инженерные параметры трубной позиции."""
-
     pipe_kind: str = ""
     diameter_mm: float | None = None
     wall_mm: float | None = None
@@ -90,7 +85,6 @@ class PipeAttributes:
 
 
 def extract_attributes(text: str) -> PipeAttributes:
-    """Извлекает ключевые технические параметры из нормализованной или сырой строки."""
     norm = normalize_text(text)
     lower = norm.lower()
 
@@ -139,7 +133,6 @@ def extract_attributes(text: str) -> PipeAttributes:
 
 
 def sizes_match(q: PipeAttributes, c: PipeAttributes, wall_tol: float = 0.15) -> bool:
-    """Проверяет совпадение диаметра и толщины стенки с малым допуском."""
     if q.diameter_mm is None or c.diameter_mm is None:
         return False
     if q.wall_mm is None or c.wall_mm is None:
@@ -148,7 +141,6 @@ def sizes_match(q: PipeAttributes, c: PipeAttributes, wall_tol: float = 0.15) ->
 
 
 def _is_domain_allowed_kind_swap(q: PipeAttributes, c: PipeAttributes) -> bool:
-    """Бизнес-правило: для диаметров ≤ 530 мм э/с труба может заменяться на бесшовную."""
     if {q.pipe_kind, c.pipe_kind} != {"электросварная", "бесшовная"}:
         return False
     if q.diameter_mm is not None and q.diameter_mm <= 530.0:
@@ -157,7 +149,6 @@ def _is_domain_allowed_kind_swap(q: PipeAttributes, c: PipeAttributes) -> bool:
 
 
 def attribute_compatibility_score(q: PipeAttributes, c: PipeAttributes) -> float:
-    """Вычисляет инженерную совместимость пары запрос-каталог в диапазоне [-1.0, 1.0]."""
     score = 0.0
 
     if q.diameter_mm is not None and c.diameter_mm is not None:
@@ -210,7 +201,6 @@ def _fmt_bool(val: bool) -> str:
 
 
 def compare_attributes(q: PipeAttributes, c: PipeAttributes) -> list[dict[str, str]]:
-    """Формирует таблицу сравнения инженерных параметров для отображения в UI."""
     if not q.pipe_kind and not c.pipe_kind:
         kind_status = "—"
     elif q.pipe_kind == c.pipe_kind:

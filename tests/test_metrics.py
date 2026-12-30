@@ -1,5 +1,3 @@
-"""Тесты метрик ранжирования (Top-1, Recall@5, MRR@5, D×S)."""
-
 from __future__ import annotations
 
 from nomenclature_matcher.data.attributes import extract_attributes

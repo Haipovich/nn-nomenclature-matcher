@@ -1,5 +1,3 @@
-"""CLI обучения, перебора гиперпараметров и сохранения артефактов Проекта 3."""
-
 from __future__ import annotations
 
 import importlib.metadata
@@ -127,7 +125,6 @@ def _sample_examples(
 
 
 def run_training(config: ProjectConfig | None = None) -> dict[str, Any]:
-    """Полный цикл обучения, перебора гиперпараметров, оценки и сохранения артефактов."""
     cfg = config or ProjectConfig()
     cfg.artifacts_dir.mkdir(parents=True, exist_ok=True)
     cfg.models_dir.mkdir(parents=True, exist_ok=True)
@@ -313,7 +310,6 @@ def run_training(config: ProjectConfig | None = None) -> dict[str, Any]:
 
 
 def main() -> None:
-    """Точка входа CLI."""
     run_training()
 
 

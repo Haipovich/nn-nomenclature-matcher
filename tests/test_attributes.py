@@ -1,5 +1,3 @@
-"""Тесты нормализации, парсинга атрибутов и доменных правил замены труб."""
-
 from __future__ import annotations
 
 from nomenclature_matcher.data.attributes import (

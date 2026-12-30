@@ -1,5 +1,3 @@
-"""Метрики ранжирования: Top-1 Accuracy, Recall@5, MRR@5 и совпадение D×S."""
-
 from __future__ import annotations
 
 from collections import defaultdict
@@ -13,8 +11,6 @@ from nomenclature_matcher.data.loader import CatalogItem, QueryRecord
 
 @dataclass(frozen=True)
 class RetrievalMetrics:
-    """Сводка метрик качества поиска и ранжирования."""
-
     n_queries: int
     top1_accuracy: float
     recall_at_5: float
@@ -95,7 +91,6 @@ def evaluate_rankings(
     catalog: list[CatalogItem],
     thresholds: RetrievalThresholds | None = None,
 ) -> dict[str, Any]:
-    """Считает общие метрики и разбивку по категориям (НГП, ОБС, НКТ)."""
     cfg = thresholds or RetrievalThresholds()
     catalog_by_id = {item.catalog_id: item for item in catalog}
     overall = _compute_group(ranked_ids, queries, catalog_by_id, cfg)

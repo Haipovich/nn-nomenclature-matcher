@@ -1,5 +1,3 @@
-"""Тесты сервисного слоя MatcherService и экспорта CSV/XLSX."""
-
 from __future__ import annotations
 
 from nomenclature_matcher.data.attributes import extract_attributes

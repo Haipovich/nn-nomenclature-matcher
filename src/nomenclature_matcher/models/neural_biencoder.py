@@ -1,5 +1,3 @@
-"""Нейросетевой Bi-Encoder: предобученный RuBERT-tiny2 + обучаемый contrastive MLP-адаптер."""
-
 from __future__ import annotations
 
 import copy
@@ -30,19 +28,13 @@ def _set_seed(seed: int) -> None:
 
 
 class BackboneEncoder(Protocol):
-    """Интерфейс текстового энкодера для RuBERT и офлайн-тестовых стабов."""
-
     model_name: str
     dim: int
 
-    def encode(self, texts: list[str], batch_size: int = 64) -> FloatArray:
-        """Возвращает L2-нормализованные эмбеддинги формы ``(len(texts), dim)``."""
-        ...
+    def encode(self, texts: list[str], batch_size: int = 64) -> FloatArray: ...
 
 
 class RuBertBackbone:
-    """Обёртка над предобученным трансформером cointegrated/rubert-tiny2."""
-
     def __init__(
         self, model_name: str = "cointegrated/rubert-tiny2", max_length: int = 128
     ) -> None:
@@ -87,8 +79,6 @@ class RuBertBackbone:
 
 
 class ContrastiveAdapter(nn.Module):
-    """Residual MLP проекция поверх эмбеддингов трансформера с L2-нормализацией."""
-
     def __init__(
         self,
         input_dim: int,
@@ -113,8 +103,6 @@ class ContrastiveAdapter(nn.Module):
 
 @dataclass(frozen=True)
 class BiEncoderTrainInfo:
-    """Метаданные обучения нейросетевого адаптера для отчёта."""
-
     params: dict[str, Any]
     device: str
     epochs_ran: int
@@ -139,8 +127,6 @@ def _mrr_at_5_fast(sims: FloatArray, queries: list[QueryRecord]) -> float:
 
 
 class ContrastiveBiEncoder:
-    """Обучает проекционную голову Bi-Encoder с symmetric InfoNCE и hard negatives."""
-
     def __init__(
         self,
         input_dim: int,
@@ -204,7 +190,6 @@ class ContrastiveBiEncoder:
         val_embs: FloatArray,
         val_queries: list[QueryRecord],
     ) -> BiEncoderTrainInfo:
-        """Обучает адаптер на всех парах (query -> gt_catalog_id) против всего каталога."""
         _set_seed(int(self.params["random_seed"]))
         start = time.perf_counter()
 
@@ -294,7 +279,6 @@ class ContrastiveBiEncoder:
         return info
 
     def project(self, embs: FloatArray) -> FloatArray:
-        """Проецирует эмбеддинги в дообученное метрическое пространство."""
         self.model.eval()
         with torch.no_grad():
             t = torch.from_numpy(embs).to(self.device)
@@ -305,7 +289,6 @@ class ContrastiveBiEncoder:
         return proj_arr
 
     def score_queries(self, query_embs: FloatArray, catalog_embs: FloatArray) -> FloatArray:
-        """Возвращает косинусное сходство ``(n_queries, n_catalog)`` после проекции."""
         qp = self.project(query_embs)
         cp = self.project(catalog_embs)
         sims: FloatArray = np.asarray(qp @ cp.T, dtype=np.float32)

@@ -1,5 +1,3 @@
-"""Типизированная конфигурация проекта поиска номенклатур."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +6,6 @@ from pydantic import BaseModel, Field
 
 
 class RetrievalThresholds(BaseModel):
-    """Пороги метрик, зафиксированные в ТЗ до запуска экспериментов."""
-
     recall_at_5: float = 0.85
     mrr_at_5: float = 0.70
     top1_accuracy: float = 0.60
@@ -17,8 +13,6 @@ class RetrievalThresholds(BaseModel):
 
 
 class BiEncoderConfig(BaseModel):
-    """Параметры трансформерного backbone и contrastive-адаптера."""
-
     backbone_name: str = "cointegrated/rubert-tiny2"
     max_length: int = Field(default=128, ge=16)
     proj_dim: int = Field(default=256, ge=32)
@@ -34,8 +28,6 @@ class BiEncoderConfig(BaseModel):
 
 
 class ProjectConfig(BaseModel):
-    """Корневая конфигурация путей и параметров пайплайна."""
-
     project_root: Path = Field(default_factory=lambda: Path(__file__).resolve().parents[2])
     thresholds: RetrievalThresholds = Field(default_factory=RetrievalThresholds)
     biencoder: BiEncoderConfig = Field(default_factory=BiEncoderConfig)

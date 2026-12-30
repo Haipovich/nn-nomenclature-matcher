@@ -1,5 +1,3 @@
-"""Сервисный слой быстрого поиска и пакетного сопоставления для Streamlit UI."""
-
 from __future__ import annotations
 
 import io
@@ -32,8 +30,6 @@ FloatArray = npt.NDArray[np.float32]
 
 @dataclass(frozen=True)
 class MatchCandidate:
-    """Один кандидат из каталога поставщика с разбивкой скоров."""
-
     rank: int
     catalog_id: int
     category: str
@@ -46,8 +42,6 @@ class MatchCandidate:
 
 
 class MatcherService:
-    """Выполняет одиночный и пакетный подбор номенклатур поставщика."""
-
     def __init__(
         self,
         catalog: list[CatalogItem],
@@ -121,7 +115,6 @@ class MatcherService:
         category_filter: str = "Все",
         top_k: int = 5,
     ) -> list[MatchCandidate]:
-        """Ищет top_k подходящих позиций поставщика для одного запроса клиента."""
         norm_q = normalize_text(query_text)
         if not norm_q:
             return []
@@ -191,7 +184,6 @@ class MatcherService:
         mode: str = "hybrid",
         category_filter: str = "Все",
     ) -> pd.DataFrame:
-        """Пакетно сопоставляет список запросов и возвращает плоскую таблицу результатов."""
         rows: list[dict[str, Any]] = []
         for q in queries:
             cands = self.match(q, mode=mode, category_filter=category_filter, top_k=3)
@@ -209,13 +201,11 @@ class MatcherService:
 
 
 def df_to_csv_bytes(df: pd.DataFrame) -> bytes:
-    """Экспортирует DataFrame в UTF-8 BOM CSV для Excel."""
     raw_csv: str = df.to_csv(index=False, sep=";")
     return raw_csv.encode("utf-8-sig")
 
 
 def df_to_xlsx_bytes(df: pd.DataFrame) -> bytes:
-    """Экспортирует DataFrame в байты .xlsx."""
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as writer:
         df.to_excel(writer, index=False, sheet_name="Результаты")

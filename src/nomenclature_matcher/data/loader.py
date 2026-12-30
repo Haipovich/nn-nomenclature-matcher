@@ -1,5 +1,3 @@
-"""Загрузка Excel-файлов 2022–2023 гг., дедупликация и стратифицированное разбиение."""
-
 from __future__ import annotations
 
 import random
@@ -17,8 +15,6 @@ SHEETS: tuple[str, ...] = ("НГП", "ОБС, НКТ")
 
 @dataclass(frozen=True)
 class CatalogItem:
-    """Уникальная нормализованная позиция замен поставщика."""
-
     catalog_id: int
     raw_text: str
     norm_text: str
@@ -28,8 +24,6 @@ class CatalogItem:
 
 @dataclass(frozen=True)
 class QueryRecord:
-    """Уникальный нормализованный запрос клиента с множеством эталонных замен."""
-
     query_id: int
     raw_query: str
     norm_query: str
@@ -39,7 +33,6 @@ class QueryRecord:
 
 
 def load_catalog_and_queries(raw_dir: Path) -> tuple[list[CatalogItem], list[QueryRecord], int]:
-    """Читает все рабочие листы, строит каталог поставщика и уникальные запросы."""
     frames: list[pd.DataFrame] = []
     for fname in DATA_FILES:
         xlsx_path = raw_dir / fname
@@ -112,7 +105,6 @@ def stratified_query_split(
     test_ratio: float = 0.20,
     seed: int = 42,
 ) -> tuple[list[QueryRecord], list[QueryRecord], list[QueryRecord]]:
-    """Делит уникальные запросы на (train, val, test) без утечек со стратификацией."""
     by_cat: dict[str, list[QueryRecord]] = defaultdict(list)
     for q in queries:
         by_cat[q.category].append(q)

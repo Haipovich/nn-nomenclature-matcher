@@ -1,5 +1,3 @@
-"""Гибридное переранжирование: Bi-Encoder + TF-IDF + инженерные атрибуты."""
-
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
@@ -15,8 +13,6 @@ FloatArray = npt.NDArray[np.float32]
 
 @dataclass(frozen=True)
 class HybridWeights:
-    """Веса линейной комбинации сигналов релевантности."""
-
     w_neural: float = 0.35
     w_tfidf: float = 0.30
     w_attr: float = 0.35
@@ -29,7 +25,6 @@ def build_attribute_matrix(
     queries: list[QueryRecord],
     catalog: list[CatalogItem],
 ) -> FloatArray:
-    """Вычисляет матрицу совместимости инженерных атрибутов ``(n_queries, n_catalog)``."""
     mat = np.empty((len(queries), len(catalog)), dtype=np.float32)
     for i, q in enumerate(queries):
         for j, c in enumerate(catalog):
@@ -43,7 +38,6 @@ def combine_scores(
     attr_scores: FloatArray,
     weights: HybridWeights,
 ) -> FloatArray:
-    """Объединяет нейросетевое, лексическое и атрибутное сходства."""
     combined: FloatArray = (
         weights.w_neural * neural_sims + weights.w_tfidf * tfidf_sims + weights.w_attr * attr_scores
     ).astype(np.float32)
@@ -51,7 +45,6 @@ def combine_scores(
 
 
 def rank_from_matrix(score_mat: FloatArray, top_k: int = 5) -> list[list[int]]:
-    """Преобразует матрицу скоров в отсортированные списки индексов каталога."""
     k = min(top_k, score_mat.shape[1])
     out: list[list[int]] = []
     for i in range(score_mat.shape[0]):
@@ -66,7 +59,6 @@ def tune_hybrid_weights(
     val_attr: FloatArray,
     val_queries: list[QueryRecord],
 ) -> tuple[HybridWeights, float]:
-    """Подбирает оптимальные веса строго на валидации по 0.5*MRR@5 + 0.5*Recall@5."""
     grid: list[HybridWeights] = [
         HybridWeights(w_neural=0.20, w_tfidf=0.30, w_attr=0.50),
         HybridWeights(w_neural=0.25, w_tfidf=0.25, w_attr=0.50),

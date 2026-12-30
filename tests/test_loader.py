@@ -1,5 +1,3 @@
-"""Тесты загрузки Excel, дедупликации и стратифицированного split без утечек."""
-
 from __future__ import annotations
 
 from pathlib import Path
