@@ -129,11 +129,7 @@ def main() -> None:
                         c2.metric("Нейросеть (Bi-Encoder)", f"{cand.neural_sim:.3f}")
                         c3.metric("Лексика (TF-IDF)", f"{cand.tfidf_sim:.3f}")
                         c4.metric("Инженерные атрибуты", f"{cand.attr_score:.3f}")
-                        st.dataframe(
-                            pd.DataFrame(cand.comparison),
-                            width="stretch",
-                            hide_index=True,
-                        )
+                        st.table(pd.DataFrame(cand.comparison).style.hide(axis="index"))
 
     with tab_batch:
         st.subheader("Загрузка списка позиций клиента")
@@ -158,7 +154,7 @@ def main() -> None:
                 q_list = in_df[col_name].dropna().astype(str).tolist()
                 with st.spinner(f"Обработка {len(q_list)} позиций..."):
                     res_df = service.match_batch(q_list, mode=mode, category_filter=str(cat_filter))
-                st.dataframe(res_df, width="stretch", hide_index=True)
+                st.table(res_df.style.hide(axis="index"))
                 dl1, dl2 = st.columns(2)
                 dl1.download_button(
                     "Скачать результат (.xlsx)",
@@ -175,7 +171,7 @@ def main() -> None:
 
     with tab_bench:
         st.subheader("Сравнение моделей (Train / Val / Test — без утечки запросов)")
-        st.dataframe(_build_benchmark_table(report), width="stretch", hide_index=True)
+        st.table(_build_benchmark_table(report).style.hide(axis="index").format(precision=3))
         th = report["thresholds"]
         st.info(
             f"Пороги ТЗ (зафиксированы до обучения): "
