@@ -51,8 +51,14 @@ class RuBertBackbone:
         self.model_name = model_name
         self.max_length = max_length
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self._tokenizer: Any = AutoTokenizer.from_pretrained(model_name)
-        self._model: Any = AutoModel.from_pretrained(model_name).to(self.device)
+        try:
+            self._tokenizer: Any = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
+            self._model: Any = AutoModel.from_pretrained(model_name, local_files_only=True).to(
+                self.device
+            )
+        except OSError:
+            self._tokenizer = AutoTokenizer.from_pretrained(model_name)
+            self._model = AutoModel.from_pretrained(model_name).to(self.device)
         self._model.eval()
         self.dim = int(self._model.config.hidden_size)
 

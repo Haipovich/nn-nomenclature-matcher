@@ -131,7 +131,7 @@ def main() -> None:
                         c4.metric("Инженерные атрибуты", f"{cand.attr_score:.3f}")
                         st.dataframe(
                             pd.DataFrame(cand.comparison),
-                            use_container_width=True,
+                            width="stretch",
                             hide_index=True,
                         )
 
@@ -158,7 +158,7 @@ def main() -> None:
                 q_list = in_df[col_name].dropna().astype(str).tolist()
                 with st.spinner(f"Обработка {len(q_list)} позиций..."):
                     res_df = service.match_batch(q_list, mode=mode, category_filter=str(cat_filter))
-                st.dataframe(res_df, use_container_width=True, hide_index=True)
+                st.dataframe(res_df, width="stretch", hide_index=True)
                 dl1, dl2 = st.columns(2)
                 dl1.download_button(
                     "Скачать результат (.xlsx)",
@@ -175,7 +175,7 @@ def main() -> None:
 
     with tab_bench:
         st.subheader("Сравнение моделей (Train / Val / Test — без утечки запросов)")
-        st.dataframe(_build_benchmark_table(report), use_container_width=True, hide_index=True)
+        st.dataframe(_build_benchmark_table(report), width="stretch", hide_index=True)
         th = report["thresholds"]
         st.info(
             f"Пороги ТЗ (зафиксированы до обучения): "
